@@ -21,10 +21,10 @@ constexpr float NTC_BETA        = 3950.0f;  // coeficiente Beta (25/85 °C)
 
 // ── TWAI / CAN bus ──────────────────────────────────────────────────────────
 constexpr bool CAN_BUS_ENABLED = true;
-// En true mientras se prueba esta placa sola en el banco (sin otro nodo que
-// haga ACK de cada trama). Pasar a false en cuanto haya un receptor real en
-// el bus, para volver a TWAI_MODE_NORMAL.
-constexpr bool CAN_NO_ACK_MODE = true;
+// false: TWAI_MODE_NORMAL — el ESP32 principal (Telemetria) actua como
+// receptor real en el bus y hace ACK de cada trama. Volver a true solo si se
+// vuelve a probar esta placa sola, sin el otro nodo conectado.
+constexpr bool CAN_NO_ACK_MODE = false;
 constexpr int      TWAI_TX_PIN        = 48;
 constexpr int      TWAI_RX_PIN        = 47;
 // ID propio para este nodo (sonda lambda narrowband + calentador). No colisiona
