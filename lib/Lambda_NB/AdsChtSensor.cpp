@@ -53,7 +53,14 @@ float AdsChtSensor::readTemperature()
     // fuera de rango => dato descartado (NTC desconectado o en corto).
     if (tempC < -40.0f || tempC > 300.0f)
     {
-        Serial.printf("[CHT] Dato fuera de rango descartado: %.1f C (V=%.3f)\n", tempC, voltage);
+        // readTemperature() se llama en cada iteracion de loop() (~50 Hz);
+        // sin throttle, un NTC desconectado/en corto inunda el Serial.
+        uint32_t now = millis();
+        if (now - _lastOutOfRangeLogMs >= 1000)
+        {
+            _lastOutOfRangeLogMs = now;
+            Serial.printf("[CHT] Dato fuera de rango descartado: %.1f C (V=%.3f)\n", tempC, voltage);
+        }
         _status = -3;
         return -1.0f;
     }

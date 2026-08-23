@@ -74,7 +74,10 @@ private:
     LambdaCanFrame     _sharedFrame;
     SemaphoreHandle_t  _mutex;
 
+    uint32_t _lastTxErrorLogMs = 0; // throttle de los mensajes de error de envio
+
     void sendChtFrame(const LambdaCanFrame &frame);
+    void logTxErrorThrottled(const char *msg); // maximo 1 mensaje/segundo (ver _lastTxErrorLogMs)
     static void taskEntry(void *param);
     void taskLoop();
 };

@@ -51,10 +51,26 @@ void LambdaCanBus::sendFrame(const LambdaCanFrame &frame)
 
     if (twai_transmit(&message, pdMS_TO_TICKS(10)) != ESP_OK)
     {
-        Serial.println("[CAN] Error al enviar frame de lambda");
+        logTxErrorThrottled("[CAN] Error al enviar frame de lambda");
     }
 
     sendChtFrame(frame);
+}
+
+/**
+ * sendFrame()/sendChtFrame() corren en la tarea CAN cada CAN_SEND_PERIOD_MS
+ * (10 Hz). Sin throttle, un bus caido (BUS_OFF o sin receptor) imprimiria un
+ * error en cada ciclo indefinidamente; logStatus() ya reporta el contador
+ * tx_failed cada 1s, asi que basta con no repetir el texto mas seguido que eso.
+ */
+void LambdaCanBus::logTxErrorThrottled(const char *msg)
+{
+    uint32_t now = millis();
+    if (now - _lastTxErrorLogMs >= 1000)
+    {
+        _lastTxErrorLogMs = now;
+        Serial.println(msg);
+    }
 }
 
 /**
@@ -82,7 +98,7 @@ void LambdaCanBus::sendChtFrame(const LambdaCanFrame &frame)
 
     if (twai_transmit(&message, pdMS_TO_TICKS(10)) != ESP_OK)
     {
-        Serial.println("[CAN] Error al enviar frame de CHT");
+        logTxErrorThrottled("[CAN] Error al enviar frame de CHT");
     }
 }
 

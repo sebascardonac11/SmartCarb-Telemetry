@@ -49,6 +49,8 @@ private:
     float _temperature          = 0.0f;
     float _lastValidTemperature = -9999.0f;
 
+    uint32_t _lastOutOfRangeLogMs = 0; // throttle del mensaje de dato fuera de rango
+
     float voltageToCelsius(float voltage) const;
 };
 
