@@ -57,8 +57,8 @@ Sistema de telemetría y diagnóstico de bajo costo basado en el **ESP32-S3** pa
 
 | Función | Pin(es) | Notas |
 | :--- | :--- | :--- |
-| I2C SDA (ADS1115) | GPIO 5 | AIN0 = sonda lambda narrowband (filtro 1kΩ + 100nF); AIN1 = divisor NTC de culata (CHT) |
-| I2C SCL (ADS1115) | GPIO 6 | |
+| I2C SDA (ADS1115) | GPIO 6 | AIN0 = sonda lambda narrowband (filtro 1kΩ + 100nF); AIN1 = divisor NTC de culata (CHT) |
+| I2C SCL (ADS1115) | GPIO 5 | |
 | TWAI CAN TX | GPIO 47 | Transceptor WCMCU230, 500 kbit/s |
 | TWAI CAN RX | GPIO 48 | |
 | Control calentador (PWM → Gate MOSFET) | GPIO 7 | Resistencia de gate 100Ω, MOSFET conmuta el calentador de la sonda a GND |
@@ -96,3 +96,19 @@ Sigue el criterio general de Bosch para calentadores de sondas lambda: una fase 
 ### Medición de CHT vía ADS1115
 
 El repo `Telemetria` **no** usa ADS1115 para CHT: el ESP32 principal la lee de un módulo NTC remoto por Modbus RS-485, y el ESP32 `datalogger` secundario usa un termopar MAX6675. Esta placa la mide con un NTC en un divisor resistivo conectado a `AIN1` del mismo ADS1115 (constantes `NTC_*` en `include/Config.h`: 10kΩ@25°C, Beta 3950 — valores genéricos que hay que calibrar con el sensor real) y la publica en el formato CAN `0x200` ya existente para que sea una fuente compatible/alternativa al MAX6675. Ver `lib/Lambda_NB/AdsChtSensor.h`.
+
+---
+
+## 🧪 Bring-up y diagnóstico
+
+Herramientas agregadas durante la puesta a punto del hardware (bring-up de I2C/CAN en banco y luego con el ESP32 principal como receptor real):
+
+* **Escaneo I2C al arrancar** (`scanI2CBus()` en `main.cpp`): recorre el bus completo (0x01–0x7F) y reporta por Serial las direcciones que responden, para confirmar el cableado SDA/SCL y la dirección del ADS1115 (`0x48`) antes de intentar leer sensores.
+* **Telemetría por Serial** (`printSensorInfo()`): imprime a 2 Hz voltaje/estado de la sonda lambda, temperatura y estado de la CHT, y estado/duty del calentador — útil para verificar lecturas sin depender del bus CAN.
+* **Diagnóstico de bus CAN** (`LambdaCanBus::logStatus()`): cada 1 s imprime `twai_get_status_info()` (estado RUNNING/BUS_OFF/RECOVERING y contadores `tx_err`/`rx_err`/`bus_err`/`arb_lost`/`tx_failed`), para distinguir un problema de capa física (contadores subiendo) de uno de configuración/driver (estado `STOPPED`).
+* **Flags de banco en `include/Config.h`**:
+  * `CAN_BUS_ENABLED` — permite desactivar por completo la tarea CAN (se usó para aislar el bring-up del ADS1115 sin interferencia del bus).
+  * `CAN_NO_ACK_MODE` — con `true`, el driver TWAI usa `TWAI_MODE_NO_ACK`, que transmite sin exigir ACK de un receptor y sirve para probar esta placa sola, en banco. Con `false` (modo actual) usa `TWAI_MODE_NORMAL`, que sí requiere un receptor real en el bus — necesario para que la prueba detecte de verdad un bus mal cableado en vez de "transmitir en el vacío".
+* **Tareas de VSCode** (`.vscode/tasks.json`): *PlatformIO: Build*, *Upload*, *Build and Upload*, *Monitor* y *Clean*, invocando el `pio` del entorno virtual de PlatformIO directamente (no dependen de la extensión de VSCode instalada).
+
+**Estado:** con `CAN_NO_ACK_MODE = false` (`TWAI_MODE_NORMAL`) se verificó comunicación real entre esta placa y el ESP32 principal (`Telemetria`) actuando como receptor — confirmado por `logStatus()` sin errores de ACK crecientes.
