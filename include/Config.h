@@ -25,8 +25,8 @@ constexpr bool CAN_BUS_ENABLED = true;
 // receptor real en el bus y hace ACK de cada trama. Volver a true solo si se
 // vuelve a probar esta placa sola, sin el otro nodo conectado.
 constexpr bool CAN_NO_ACK_MODE = false;
-constexpr int      TWAI_TX_PIN        = 48;
-constexpr int      TWAI_RX_PIN        = 47;
+constexpr int      TWAI_TX_PIN        = 47;
+constexpr int      TWAI_RX_PIN        = 48;
 // ID propio para este nodo (sonda lambda narrowband + calentador). No colisiona
 // con los IDs ya usados en el repo Telemetria: 0x100 (CHT hacia AIM) y 0x200
 // (RPM/marcha/TPS/CHT, recibido por AimCanBus en el ESP32 principal).
