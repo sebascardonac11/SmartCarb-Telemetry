@@ -53,6 +53,7 @@ public:
 
     void begin();
     void sendFrame(const LambdaCanFrame &frame);
+    void logStatus(); // imprime estado/contadores de error TWAI (diagnostico de bus)
 
     // Actualiza (con proteccion por mutex) el ultimo dato disponible para la
     // tarea de envio periodico.

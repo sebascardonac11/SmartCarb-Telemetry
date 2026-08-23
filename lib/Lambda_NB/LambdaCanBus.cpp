@@ -86,6 +86,22 @@ void LambdaCanBus::sendChtFrame(const LambdaCanFrame &frame)
     }
 }
 
+void LambdaCanBus::logStatus()
+{
+    twai_status_info_t status;
+    if (twai_get_status_info(&status) != ESP_OK) return;
+
+    const char* stateStr =
+        status.state == TWAI_STATE_STOPPED    ? "STOPPED" :
+        status.state == TWAI_STATE_RUNNING    ? "RUNNING" :
+        status.state == TWAI_STATE_BUS_OFF    ? "BUS_OFF" :
+        status.state == TWAI_STATE_RECOVERING ? "RECOVERING" : "?";
+
+    Serial.printf("[CAN] estado=%s tx_err=%lu rx_err=%lu bus_err=%lu arb_lost=%lu tx_failed=%lu\n",
+                  stateStr, status.tx_error_counter, status.rx_error_counter,
+                  status.bus_error_count, status.arb_lost_count, status.tx_failed_count);
+}
+
 void LambdaCanBus::startTask(int core, uint32_t periodMs, UBaseType_t priority, uint32_t stackSize)
 {
     _periodMs = periodMs;
@@ -99,6 +115,9 @@ void LambdaCanBus::taskEntry(void *param)
 
 void LambdaCanBus::taskLoop()
 {
+    constexpr uint32_t LOG_PERIOD_MS = 1000; // diagnostico de bus, no en cada envio
+    uint32_t lastLogMs = 0;
+
     for (;;)
     {
         LambdaCanFrame frame;
@@ -108,6 +127,13 @@ void LambdaCanBus::taskLoop()
             xSemaphoreGive(_mutex);
         }
         sendFrame(frame);
+
+        if (millis() - lastLogMs >= LOG_PERIOD_MS)
+        {
+            lastLogMs = millis();
+            logStatus();
+        }
+
         vTaskDelay(pdMS_TO_TICKS(_periodMs));
     }
 }
