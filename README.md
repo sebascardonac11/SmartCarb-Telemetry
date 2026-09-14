@@ -95,7 +95,22 @@ Sigue el criterio general de Bosch para calentadores de sondas lambda: una fase 
 
 ### Medición de CHT vía ADS1115
 
-El repo `Telemetria` **no** usa ADS1115 para CHT: el ESP32 principal la lee de un módulo NTC remoto por Modbus RS-485, y el ESP32 `datalogger` secundario usa un termopar MAX6675. Esta placa la mide con un NTC en un divisor resistivo conectado a `AIN1` del mismo ADS1115 (constantes `NTC_*` en `include/Config.h`: 10kΩ@25°C, Beta 3950 — valores genéricos que hay que calibrar con el sensor real) y la publica en el formato CAN `0x200` ya existente para que sea una fuente compatible/alternativa al MAX6675. Ver `lib/Lambda_NB/AdsChtSensor.h`.
+El repo `Telemetria` **no** usa ADS1115 para CHT: el ESP32 principal la lee de un módulo NTC remoto por Modbus RS-485, y el ESP32 `datalogger` secundario usa un termopar MAX6675. Esta placa la mide con un NTC en un divisor resistivo conectado a `AIN1` del mismo ADS1115 y la publica en el formato CAN `0x200` ya existente para que sea una fuente compatible/alternativa al MAX6675. Ver `lib/Lambda_NB/AdsChtSensor.h`.
+
+**Circuito del divisor** (constantes `NTC_*` en `include/Config.h`):
+
+```
+NTC_VCC (3.3V) ── NTC_PULLUP_OHM (10kΩ) ──┬── AIN1
+                                           │
+                                          NTC ── GND
+```
+
+Si el NTC y la resistencia de pull-up quedan invertidos (NTC hacia VCC, pull-up hacia GND), la lectura se invierte: la temperatura calculada **baja** al calentar el sensor en vez de subir. Si ves ese síntoma, revisa la polaridad del divisor antes de tocar las constantes de calibración.
+
+**Calibración:** `NTC_PULLUP_OHM` y `NTC_VCC` son valores de hardware conocidos (resistencia real instalada y alimentación del divisor). `NTC_R25_OHM` y `NTC_BETA` describen el termistor y **sí** hay que calibrarlos con el sensor real:
+
+* `NTC_R25_OHM` — resistencia del NTC a 25 °C. Se mide con un multímetro (NTC desconectado del circuito) a temperatura ambiente conocida. Valor actual (`41 000 Ω`) calibrado así — el genérico de fábrica (10 kΩ) no correspondía a este sensor y producía lecturas erróneas (ej. -4.6 °C con el motor a temperatura ambiente).
+* `NTC_BETA` — sigue en el valor genérico (`3950`), sin calibrar. Define la pendiente de la curva (cómo cambia la temperatura calculada al alejarse de 25 °C). Para calibrarlo con precisión hace falta un segundo punto de temperatura conocida (ej. NTC en agua hirviendo con un termómetro de referencia) y resolver la ecuación Beta con ambos puntos. Con solo el R25 corregido, la lectura es confiable cerca de temperatura ambiente pero puede desviarse a temperaturas altas (culata caliente).
 
 ---
 
