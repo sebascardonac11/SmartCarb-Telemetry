@@ -1,13 +1,24 @@
 #include "LambdaCanBus.h"
 #include "driver/twai.h"
 
+namespace {
+    // Umbral de error-passive segun el estandar CAN (ISO 11898-1): un
+    // controlador entra en error-passive cuando su contador de errores de
+    // transmision llega a 128 (bus-off es en 256). Por debajo de 128 el
+    // contador puede subir y bajar sin que sea un problema real de bus.
+    constexpr uint32_t TWAI_ERROR_PASSIVE_THRESHOLD = 128;
+    // Si tx_err lleva atascado (sin bajar) este tiempo en error-passive, se
+    // fuerza un reinicio del driver en vez de esperar la recuperacion natural.
+    constexpr uint32_t STUCK_RECOVERY_TIMEOUT_MS = 5000;
+}
+
 LambdaCanBus::LambdaCanBus(int txPin, int rxPin, uint32_t lambdaCanId, uint32_t chtCanId, bool noAckMode)
     : _txPin(txPin), _rxPin(rxPin), _lambdaCanId(lambdaCanId), _chtCanId(chtCanId), _noAckMode(noAckMode)
 {
     _mutex = xSemaphoreCreateMutex();
 }
 
-void LambdaCanBus::begin()
+void LambdaCanBus::installAndStart()
 {
     twai_mode_t mode = _noAckMode ? TWAI_MODE_NO_ACK : TWAI_MODE_NORMAL;
     twai_general_config_t g_config =
@@ -23,6 +34,21 @@ void LambdaCanBus::begin()
     {
         Serial.println("[CAN] TWAI iniciado");
     }
+
+    _stuckSinceMs           = 0;
+    _lastTxErrForStuckCheck = 0;
+}
+
+void LambdaCanBus::reinitDriver()
+{
+    twai_stop();
+    twai_driver_uninstall();
+    installAndStart();
+}
+
+void LambdaCanBus::begin()
+{
+    installAndStart();
 }
 
 void LambdaCanBus::updateFrame(const LambdaCanFrame &frame)
@@ -116,6 +142,52 @@ void LambdaCanBus::logStatus()
     Serial.printf("[CAN] estado=%s tx_err=%lu rx_err=%lu bus_err=%lu arb_lost=%lu tx_failed=%lu\n",
                   stateStr, status.tx_error_counter, status.rx_error_counter,
                   status.bus_error_count, status.arb_lost_count, status.tx_failed_count);
+
+    // ── Recuperacion automatica ──────────────────────────────────────────
+    // El hardware TWAI no vuelve solo de BUS_OFF: hay que pedir la
+    // recuperacion explicitamente (twai_initiate_recovery) y, cuando termina
+    // (estado STOPPED), volver a arrancar (twai_start). Sin esto, si el nodo
+    // llega a bus-off alguna vez (256 errores seguidos) se queda transmitiendo
+    // en el vacio para siempre.
+    if (status.state == TWAI_STATE_BUS_OFF)
+    {
+        Serial.println("[CAN] BUS_OFF -> iniciando recuperacion");
+        twai_initiate_recovery();
+        _stuckSinceMs = 0;
+        return;
+    }
+    if (status.state == TWAI_STATE_STOPPED)
+    {
+        Serial.println("[CAN] Recuperacion de BUS_OFF completa -> reanudando");
+        twai_start();
+        _stuckSinceMs = 0;
+        return;
+    }
+
+    // Fuera de bus-off: en error-passive (tx_err>=128) el contador se cura
+    // solo con transmisiones exitosas, pero baja de a 1 por cada 8 que subio
+    // (asimetria del contador CAN) — si el nodo principal tardo en arrancar,
+    // la espera natural puede tomar mucho. Si no mejora en STUCK_RECOVERY_TIMEOUT_MS,
+    // se fuerza un reinicio limpio del driver en vez de esperarlo.
+    if (status.tx_error_counter >= TWAI_ERROR_PASSIVE_THRESHOLD)
+    {
+        uint32_t now = millis();
+        if (status.tx_error_counter < _lastTxErrForStuckCheck || _stuckSinceMs == 0)
+        {
+            _stuckSinceMs = now;
+        }
+        else if (now - _stuckSinceMs >= STUCK_RECOVERY_TIMEOUT_MS)
+        {
+            Serial.println("[CAN] tx_err atascado en error-passive -> reinicio forzado del driver");
+            reinitDriver();
+            return;
+        }
+    }
+    else
+    {
+        _stuckSinceMs = 0;
+    }
+    _lastTxErrForStuckCheck = status.tx_error_counter;
 }
 
 void LambdaCanBus::startTask(int core, uint32_t periodMs, UBaseType_t priority, uint32_t stackSize)

@@ -59,8 +59,8 @@ Sistema de telemetría y diagnóstico de bajo costo basado en el **ESP32-S3** pa
 | :--- | :--- | :--- |
 | I2C SDA (ADS1115) | GPIO 6 | AIN0 = sonda lambda narrowband (filtro 1kΩ + 100nF); AIN1 = divisor NTC de culata (CHT) |
 | I2C SCL (ADS1115) | GPIO 5 | |
-| TWAI CAN TX | GPIO 47 | Transceptor WCMCU230, 500 kbit/s |
-| TWAI CAN RX | GPIO 48 | |
+| TWAI CAN TX | GPIO 21 | Transceptor WCMCU230, 500 kbit/s |
+| TWAI CAN RX | GPIO 14 | |
 | Control calentador (PWM → Gate MOSFET) | GPIO 7 | Resistencia de gate 100Ω, MOSFET conmuta el calentador de la sonda a GND |
 
 Esta placa envía **dos** tramas CAN por ciclo:

@@ -76,8 +76,16 @@ private:
 
     uint32_t _lastTxErrorLogMs = 0; // throttle de los mensajes de error de envio
 
+    // Recuperacion automatica del periferico TWAI (ver logStatus()): detecta
+    // BUS_OFF y tx_err atascado en error-passive, sin necesidad de reiniciar
+    // el ESP32.
+    uint32_t _stuckSinceMs           = 0;
+    uint32_t _lastTxErrForStuckCheck = 0;
+
     void sendChtFrame(const LambdaCanFrame &frame);
     void logTxErrorThrottled(const char *msg); // maximo 1 mensaje/segundo (ver _lastTxErrorLogMs)
+    void installAndStart(); // instala + arranca el driver TWAI (usado por begin() y reinitDriver())
+    void reinitDriver();    // fuerza reinicio limpio del driver (stop + uninstall + installAndStart)
     static void taskEntry(void *param);
     void taskLoop();
 };

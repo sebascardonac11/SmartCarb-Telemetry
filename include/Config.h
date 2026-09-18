@@ -3,8 +3,8 @@
 #include <Arduino.h>
 
 // ── I2C — ADS1115 compartido (sonda lambda + NTC de culata) ────────────────
-constexpr int     I2C_SDA_PIN      = 6;
-constexpr int     I2C_SCL_PIN      = 5;
+constexpr int     I2C_SDA_PIN      = 17;
+constexpr int     I2C_SCL_PIN      = 18; //17 18
 constexpr uint8_t ADS1115_I2C_ADDR = 0x48; // ADDR a GND (direccion por defecto)
 
 // Canales del ADS1115 (single-ended)
@@ -26,8 +26,8 @@ constexpr bool CAN_BUS_ENABLED = true;
 // receptor real en el bus y hace ACK de cada trama. Volver a true solo si se
 // vuelve a probar esta placa sola, sin el otro nodo conectado.
 constexpr bool CAN_NO_ACK_MODE = false;
-constexpr int      TWAI_TX_PIN        = 47;
-constexpr int      TWAI_RX_PIN        = 48;
+constexpr int      TWAI_TX_PIN        = 21;
+constexpr int      TWAI_RX_PIN        = 14;
 // ID propio para este nodo (sonda lambda narrowband + calentador). No colisiona
 // con los IDs ya usados en el repo Telemetria: 0x100 (CHT hacia AIM) y 0x200
 // (RPM/marcha/TPS/CHT, recibido por AimCanBus en el ESP32 principal).
