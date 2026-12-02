@@ -8,7 +8,12 @@ constexpr int     I2C_SCL_PIN      = 18; //17 18
 constexpr uint8_t ADS1115_I2C_ADDR = 0x48; // ADDR a GND (direccion por defecto)
 
 // Canales del ADS1115 (single-ended)
-constexpr uint8_t ADS1115_CH_LAMBDA = 0; // AIN0: sonda lambda narrowband (filtro RC 1k+100nF)
+// AIN3: sonda lambda narrowband (filtro RC 1.2k serie + 1uF a GND, ~133 Hz).
+// SIN pull-down: uno de 71k cargaba la sonda (resistencia interna alta) y
+// aplastaba la señal. Pendiente: pull-down >= 1M para que desconectada lea 0 V
+// (sin el, con la sonda desconectada la lectura flota). Movida desde AIN0, que
+// quedo pegado a VDD en este modulo (lee 3.317 V fijo aun con A0 puenteado a GND).
+constexpr uint8_t ADS1115_CH_LAMBDA = 3;
 constexpr uint8_t ADS1115_CH_CHT    = 1; // AIN1: divisor NTC de culata
 
 // NTC de culata (divisor: NTC_PULLUP_OHM a NTC_VCC, NTC a GND, nodo -> AIN1).

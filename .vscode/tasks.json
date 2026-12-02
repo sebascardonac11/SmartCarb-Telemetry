@@ -1,10 +1,13 @@
 {
     "version": "2.0.0",
+    "options": {
+        "cwd": "${workspaceFolder}"
+    },
     "tasks": [
         {
             "label": "PlatformIO: Build",
             "type": "shell",
-            "command": "${env:HOME}/.platformio/penv/bin/pio run",
+            "command": "${env:HOME}/.platformio/penv/bin/pio run -e esp32-s3-wroom-1u",
             "group": {
                 "kind": "build",
                 "isDefault": true
@@ -14,29 +17,47 @@
         {
             "label": "PlatformIO: Upload",
             "type": "shell",
-            "command": "${env:HOME}/.platformio/penv/bin/pio run --target upload",
+            "command": "${env:HOME}/.platformio/penv/bin/pio run -e esp32-s3-wroom-1u --target upload",
             "group": "build",
             "problemMatcher": []
         },
         {
             "label": "PlatformIO: Build and Upload",
             "type": "shell",
-            "command": "${env:HOME}/.platformio/penv/bin/pio run --target upload",
+            "command": "${env:HOME}/.platformio/penv/bin/pio run -e esp32-s3-wroom-1u --target upload",
             "group": "build",
             "problemMatcher": []
         },
         {
             "label": "PlatformIO: Monitor",
             "type": "shell",
-            "command": "${env:HOME}/.platformio/penv/bin/pio device monitor",
+            "command": "${env:HOME}/.platformio/penv/bin/pio device monitor -e esp32-s3-wroom-1u",
             "group": "test",
             "problemMatcher": [],
-            "isBackground": true
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true
+            }
+        },
+        {
+            "label": "PlatformIO: Upload and Monitor",
+            "type": "shell",
+            "command": "${env:HOME}/.platformio/penv/bin/pio run -e esp32-s3-wroom-1u --target upload --target monitor",
+            "group": "test",
+            "problemMatcher": [],
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "focus": true
+            }
         },
         {
             "label": "PlatformIO: Clean",
             "type": "shell",
-            "command": "${env:HOME}/.platformio/penv/bin/pio run --target clean",
+            "command": "${env:HOME}/.platformio/penv/bin/pio run -e esp32-s3-wroom-1u --target clean",
             "group": "build",
             "problemMatcher": []
         }

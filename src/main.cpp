@@ -81,6 +81,11 @@ void scanI2CBus()
 void setup()
 {
     Serial.begin(115200);
+    // USB CDC nativo del S3: tras un reset el puerto se re-enumera y el monitor
+    // tarda en reconectar. Sin esta espera, los mensajes de setup() (escaneo
+    // I2C, init del ADS1115/CAN) se pierden. Maximo 3 s para no bloquear el
+    // arranque cuando no hay PC conectado (uso en la moto).
+    for (unsigned long t0 = millis(); !Serial && millis() - t0 < 3000;) delay(10);
 
     Wire.begin(I2C_SDA_PIN, I2C_SCL_PIN);
     scanI2CBus();

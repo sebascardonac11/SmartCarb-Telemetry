@@ -6,7 +6,7 @@
 
 /**
  * Lectura de la sonda lambda narrowband (Bosch LSF 4.2) a traves del ADS1115
- * (canal AIN0). La señal de la sonda pasa antes por un filtro RC (1k + 100nF)
+ * (canal AIN3; AIN0 quedo dañado en el modulo actual). La señal de la sonda pasa antes por un filtro RC (1.2k + 1uF, sin pull-down; ver Config.h)
  * hacia esa entrada. El ADS1115 tambien se usa para el NTC de culata en AIN1
  * (ver AdsChtSensor), por eso ambos comparten un unico Ads1115Bus.
  *

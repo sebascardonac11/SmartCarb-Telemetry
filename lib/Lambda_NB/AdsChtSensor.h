@@ -6,7 +6,7 @@
 
 /**
  * Lectura de temperatura de culata (CHT) mediante un termistor NTC leido en
- * el canal AIN1 del mismo ADS1115 usado para la sonda lambda (AIN0, ver
+ * el canal AIN1 del mismo ADS1115 usado para la sonda lambda (AIN3, ver
  * AdsLambdaSensor / Ads1115Bus).
  *
  * El repo Telemetria no usa ADS1115 para CHT: el ESP32 principal la lee via

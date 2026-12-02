@@ -41,7 +41,7 @@ Sistema de telemetría y diagnóstico de bajo costo basado en el **ESP32-S3** pa
 ├── lib/
 │   └── Lambda_NB/
 │       ├── Ads1115Bus.h/.cpp          # Driver ADS1115 compartido (un solo begin() para ambos canales)
-│       ├── AdsLambdaSensor.h/.cpp     # Lectura I2C de la sonda vía ADS1115 AIN0 (oversampling + media móvil)
+│       ├── AdsLambdaSensor.h/.cpp     # Lectura I2C de la sonda vía ADS1115 AIN3 (oversampling + media móvil)
 │       ├── AdsChtSensor.h/.cpp        # Lectura de CHT vía NTC en ADS1115 AIN1 (oversampling + media móvil)
 │       ├── LambdaHeaterControl.h/.cpp # Calentamiento de la sonda narrowband (protocolo Bosch)
 │       └── LambdaCanBus.h/.cpp        # Envío de las tramas por TWAI (CAN), en su propio núcleo
@@ -57,7 +57,7 @@ Sistema de telemetría y diagnóstico de bajo costo basado en el **ESP32-S3** pa
 
 | Función | Pin(es) | Notas |
 | :--- | :--- | :--- |
-| I2C SDA (ADS1115) | GPIO 6 | AIN0 = sonda lambda narrowband (filtro 1kΩ + 100nF); AIN1 = divisor NTC de culata (CHT) |
+| I2C SDA (ADS1115) | GPIO 6 | AIN3 = sonda lambda narrowband (filtro 1.2kΩ serie + 1µF a GND, sin pull-down — uno de 71k cargaba la sonda; pendiente ≥1MΩ; AIN0 dañado en el modulo actual); AIN1 = divisor NTC de culata (CHT) |
 | I2C SCL (ADS1115) | GPIO 5 | |
 | TWAI CAN TX | GPIO 21 | Transceptor WCMCU230, 500 kbit/s |
 | TWAI CAN RX | GPIO 14 | |

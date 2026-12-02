@@ -7,7 +7,7 @@
 
 /**
  * Envoltorio del ADS1115 fisico compartido por los dos sensores de esta
- * placa: AIN0 = sonda lambda narrowband (AdsLambdaSensor), AIN1 = NTC de
+ * placa: AIN3 = sonda lambda narrowband (AdsLambdaSensor), AIN1 = NTC de
  * culata (AdsChtSensor). El driver Adafruit solo debe inicializarse una vez
  * por chip, de ahi que ambos sensores tomen una referencia a este bus en
  * lugar de crear cada uno su propia instancia.
